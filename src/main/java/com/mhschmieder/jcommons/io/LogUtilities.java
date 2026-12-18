@@ -35,6 +35,7 @@ import com.mhschmieder.jcommons.lang.StringConstants;
 import com.mhschmieder.jcommons.util.ClientProperties;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -75,16 +76,16 @@ public final class LogUtilities {
         final String timeStamp = dateTime.toString();
 
         sessionLogHeader.append( productBranding.productVersion );
-        sessionLogHeader.append( " - Session Log - " ); //$NON-NLS-1$
+        sessionLogHeader.append( " - Session Log - " );
         sessionLogHeader.append( timeStamp );
         sessionLogHeader.append( System.lineSeparator() );
         sessionLogHeader.append( System.lineSeparator() );
 
         try ( final Formatter fmt = new Formatter() ) {
             final String userName
-                    = System.getProperty( "user.name" ); //$NON-NLS-1$
+                    = System.getProperty( "user.name" );
 
-            sessionLogHeader.append( "User Name: " ); //$NON-NLS-1$
+            sessionLogHeader.append( "User Name: " );
             sessionLogHeader.append( userName );
             sessionLogHeader.append( System.lineSeparator() );
             sessionLogHeader.append( "User Home Directory: " );
@@ -100,7 +101,7 @@ public final class LogUtilities {
             final long total = rt.totalMemory();
             final long used = total - free;
             final long max = rt.maxMemory();
-            final double memoryFactor = 1024d * 1024d * 1024d;
+            final double memoryFactor = 1_024.0d * 1_024.0d * 1_024.0d;
             fmt.format( "Memory Free: %.3f Gb", free / memoryFactor );
             fmt.format( System.lineSeparator() );
             fmt.format( "Memory Total: %.3f Gb", //$NON-NLS-1$
@@ -115,29 +116,28 @@ public final class LogUtilities {
             final Map< String, String > propList = bean.getSystemProperties();
             for ( final Entry< String, String > entry : propList.entrySet() ) {
                 switch ( entry.getKey() ) {
-                    case "gopherProxySet": //$NON-NLS-1$
-                    case "http.nonProxyHosts": //$NON-NLS-1$
-                    case "ftp.nonProxyHosts": //$NON-NLS-1$
-                    case "socksNonProxyHosts": //$NON-NLS-1$
-                    case "user.language": //$NON-NLS-1$
+                    case "gopherProxySet",
+                         "http.nonProxyHosts",
+                         "ftp.nonProxyHosts",
+                         "socksNonProxyHosts",
+                         "user.language" -> {
                         sessionLogHeader.append( System.lineSeparator() );
                         sessionLogHeader.append( entry );
-                        break;
-                    default:
-                        break;
+                    }
+                    default -> {}
                 }
             }
             sessionLogHeader.append( System.lineSeparator() );
-            sessionLogHeader.append( "Java Uptime: " ); //$NON-NLS-1$
+            sessionLogHeader.append( "Java Uptime: " );
             sessionLogHeader.append( bean.getUptime() );
 
             final String javaVersion
-                    = System.getProperty( "java.version" ); //$NON-NLS-1$
+                    = System.getProperty( "java.version" );
             final String javaFxVersion
-                    = System.getProperty( "javafx.version" ); //$NON-NLS-1$
+                    = System.getProperty( "javafx.version" );
 
             sessionLogHeader.append( System.lineSeparator() );
-            sessionLogHeader.append( "Java Version: " ); //$NON-NLS-1$
+            sessionLogHeader.append( "Java Version: " );
             sessionLogHeader.append( javaVersion );
             sessionLogHeader.append( System.lineSeparator() );
             sessionLogHeader.append( "JavaFX Version: " ); //$NON-NLS-1$
@@ -157,20 +157,55 @@ public final class LogUtilities {
     }
 
     /**
-     * Function for redirecting logging away from stdout and stderr to a file.
+     * Returns the full path name of the session log file, after setting it up.
+     * <p>
+     * Redirects logging away from stdout and stderr to a file.
+     *
+     * @param sessionLogName File name (sans path) of the session log file.
+     * @return full path name of the session log file
+     */
+    public static String setUpLogging( final String sessionLogName ) {
+        // NOTE: The default temporary directory may not be writable.
+        String sessionLogFilename = "";
+        try {
+            final File sessionLogFile = File.createTempFile( sessionLogName,
+                                                             ".txt" );
+
+            // During early development, it is best to leave the log file on
+            // disc. In a mature application, this file is used instead to
+            // refresh a log viewer with export capabilities, either
+            // automatically or on demand.
+            sessionLogFile.deleteOnExit();
+
+            sessionLogFilename = sessionLogFile.getCanonicalPath();
+            redirectLogging( sessionLogFilename );
+        }
+        catch ( final Exception e ) {
+            e.printStackTrace();
+        }
+
+        return sessionLogFilename;
+    }
+
+    /**
+     * Redirects logging away from stdout and stderr to a file.
      *
      * @param sessionLogFileName Full path name of the session log file.
      */
     public static void redirectLogging( final String sessionLogFileName ) {
+        // Redirect STDERR and STDOUT to account for legacy use (and third-party
+        // library use) of System.err.println(), System.out.println(), and
+        // Exception.printStackTrace() -- all of which are now deprecated.
+        //
         // Chain a BufferedReader to an InputStreamReader to a FileInputStream,
         // for better performance.
         //
-        // NOTE: Using the Logger API causes deadlock on second use, so is
-        // commented out until we adopt a full Logging Framework. For now, we
-        // simply redirect to a file in the user's default temporary directory.
-        // Also, we can't use try-with-resources as that causes the stream to
-        // close right away vs. staying available for logging.
-        // final LogOutputStream sessionLogOutputStream = new LogOutputStream();
+        // NOTE: Using the Logger API causes deadlock on second use, so it is
+        //  commented out until we adopt a full Logging Framework. For now, we
+        //  simply redirect to a file in the user's default temporary directory.
+        //  Also, we can't use try-with-resources as that causes the stream to
+        //  close right away vs. staying available for logging.
+        //final LogOutputStream sessionLogOutputStream = new LogOutputStream();
         try {
             final FileOutputStream sessionLogOutputStream
                     = new FileOutputStream( sessionLogFileName );
