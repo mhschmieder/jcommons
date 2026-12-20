@@ -165,22 +165,20 @@ public class GlobalUtilities {
      * at startup during class loading), but it can be an expensive call so is
      * best queried once and cached within the application lifecycle.
      *
-     * @param clientProperties The {@link ClientProperties} that include the
-     *                         User Locale
-     * @param bundleName       The Bundle Name that distinguishes this Resource
-     *                         Bundle from others in the system (generally this
-     *                         is a Class Name)
-     * @param ignoreUserLocale {@code true} if the User Locale should be ignored
-     *                         in favor of using the default Locale of
-     *                         US-English
+     * @param bundleName         The Bundle Name that distinguishes this
+     *                           Resource Bundle from others in the system
+     *                           (generally this is a Class Name)
+     * @param userLocale         The User Locale
+     * @param overrideUserLocale {@code true} if the User Locale should be
+     *                           overridden by the default US-English Locale
      * @return A {@link ResourceBundle} returned by the JVM's Security Manager
      */
-    public static ResourceBundle getResourceBundle( final ClientProperties clientProperties,
-                                                    final String bundleName,
-                                                    final boolean ignoreUserLocale ) {
-        final Locale locale = ignoreUserLocale
+    public static ResourceBundle getResourceBundle( final String bundleName,
+                                                    final Locale userLocale,
+                                                    final boolean overrideUserLocale ) {
+        final Locale localeToUse = overrideUserLocale
                               ? Locale.forLanguageTag( "en-US" )
-                              : clientProperties.locale;
-        return ResourceBundle.getBundle( bundleName, locale );
+                              : userLocale;
+        return ResourceBundle.getBundle( bundleName, localeToUse );
     }
 }
