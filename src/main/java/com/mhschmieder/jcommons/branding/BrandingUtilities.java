@@ -39,9 +39,9 @@ import java.util.Locale;
 public class BrandingUtilities {
 
     /**
-     * The default constructor is disabled, as this is a static utilities class
+     * The default constructor is disabled, as this is a static utilities class.
      */
-    public BrandingUtilities() {
+    private BrandingUtilities() {
     }
 
     // Generic method to get the "saved from" text to add to a document.
@@ -49,7 +49,8 @@ public class BrandingUtilities {
                                        final Locale locale ) {
         final StringBuilder savedFrom = new StringBuilder();
         savedFrom.append( "Saved from " );
-        savedFrom.append( productBranding.productVersionProtected );
+        savedFrom.append(
+                productBranding.fullVendorProductReleaseProtectedName() );
         savedFrom.append( "; Locale = " );
         savedFrom.append( locale.getDisplayName() );
 

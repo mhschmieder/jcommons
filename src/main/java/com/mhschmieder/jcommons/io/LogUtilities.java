@@ -75,7 +75,7 @@ public final class LogUtilities {
         final ZonedDateTime dateTime = ZonedDateTime.now();
         final String timeStamp = dateTime.toString();
 
-        sessionLogHeader.append( productBranding.productVersion );
+        sessionLogHeader.append( productBranding.productReleaseName() );
         sessionLogHeader.append( " - Session Log - " );
         sessionLogHeader.append( timeStamp );
         sessionLogHeader.append( System.lineSeparator() );

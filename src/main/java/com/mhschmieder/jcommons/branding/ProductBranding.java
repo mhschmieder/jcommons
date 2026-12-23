@@ -30,52 +30,50 @@
  */
 package com.mhschmieder.jcommons.branding;
 
-public class ProductBranding {
+/**
+ * A cache of product branding terms that are already in the form most likely to
+ * be needed in an application for GUI labels and file export origin tracking.
+ * <p>
+ * It is generally advisable to make a singleton {@link ProductVersion} instance
+ * and then use it at application startup time to feed these derived terms.
+ * <p>
+ * Although this record provides nothing additional to {@link ProductVersion}
+ * functionality-wise, it is helpful to cache logically collated strings that
+ * will always be the same each time their builders are called anyway.
+ *
+ * @param productName the basic product name (possibly abbreviated) and variant
+ * @param productReleaseName the released name of the product, including version
+ * @param fullVendorProductReleaseProtectedName the full release name of the
+ *                                              product, headed by the vendor
+ *                                              name and followed by protection
+ *                                              clauses such as "(TM)"
+ * @param productDate product date; either the release date or the build date
+ */
+public record ProductBranding( String productName,
+                               String productReleaseName,
+                               String fullVendorProductReleaseProtectedName,
+                               String productDate ) {
 
     /**
-     * The fully qualified application name, which can help distinguish which
-     * server a deployment is targeted for, in client/server based
-     * architectures, making it easier to compare behavior and performance.
+     * Default blanker constructor, to discourage null references.
      */
-    public String applicationName;
-
-    // Declare strings for product name and version, for ongoing reference.
-    public String productName;
-    public String productVersion;
-    public String productVersionProtected;
-    public String revisionDate;
-
-    // NOTE: A default blanker is provided to discourage using null references.
     public ProductBranding() {
-        this( "", "", "", "", "" );
+        this( "",
+              "",
+              "",
+              "" );
     }
 
-    // Fully qualified constructor.
-    public ProductBranding( final String pApplicationName,
-                            final String pProductName,
-                            final String pProductVersion,
-                            final String pProductVersionProtected,
-                            final String pRevisionDate ) {
-        // If the supplied Application Name is null or empty, use the regular
-        // Product Name as a fallback.
-        applicationName = ( ( pApplicationName != null )
-                            && !pApplicationName.trim().isEmpty() )
-                          ? pApplicationName
-                          : productName;
-
-        productName = pProductName;
-        productVersion = pProductVersion;
-        productVersionProtected = pProductVersionProtected;
-        revisionDate = pRevisionDate;
-    }
-
-    // Cross-constructor from {@link ProductVersion}.
-    public ProductBranding( final String pApplicationName,
-                            final ProductVersion pProductVersion ) {
-        this( pApplicationName,
-              pProductVersion.getProductName(),
+    /**
+     * Cross-constructor from {@link ProductVersion}.
+     *
+     * @param pProductVersion the {@link ProductVersion} to use for compositing
+     *                        values into the forms cached in this record
+     */
+    public ProductBranding( final ProductVersion pProductVersion ) {
+        this( pProductVersion.getProductName(),
               pProductVersion.getProductReleaseName(),
-              pProductVersion.getFullProductReleaseProtectedName(),
-              pProductVersion.releaseDate );
+              pProductVersion.getFullVendorProductReleaseProtectedName(),
+              pProductVersion.getProductDate() );
     }
 }

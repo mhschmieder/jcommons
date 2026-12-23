@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *
- * This file is part of the JComjcommonsmons Library
+ * This file is part of the jcommons Library
  *
  * You should have received a copy of the MIT License along with the jcommons
  * Library. If not, see <https://opensource.org/licenses/MIT>.
@@ -31,73 +31,44 @@
 package com.mhschmieder.jcommons.branding;
 
 /**
- * A generalization of the main versioning attributes of software applications,
- * with public data members combined with helper methods that aggregate certain
- * fields for common constructs such as major.minor.revision version numbers.
+ * A generalization of the main versioning attributes of software products, with
+ * helper methods that aggregate certain fields for common constructs such as
+ * major.minor.revision and build-specific copyrights.
+ * <p>
+ * TODO: Read these from an application.properties file at application start?
+ *
+ * @param copyrightYear the most current product year covered by copyright
+ * @param copyrightHolder the holder (owner) of the copyright for the product
+ * @param vendorName optional name of vendor if part of product name; may not be
+ *                   the same as the copyright holder's (product owner's) name
+ * @param productBaseName the base name of the product across all variants
+ * @param productAbbreviation optional abbreviated form of the product name
+ * @param productVariant optional variant of the product, such as Free or Pro
+ * @param protection optional protection filed for the product, such as (TM)
+ * @param versionMajor the major version of the product release
+ * @param versionMinor the minor version of the product release
+ * @param revision the revision of the minor version of the product release
+ * @param update optional character (a-z) for quick updates to a revision
+ * @param buildId internal build ID used to isolate regressions and also useful
+ *                to determine client/server and external API compatibilities
+ * @param buildDate build date, not enforced to any specific format or locale
+ * @param releaseDate release date, which may need setting at time of build for
+ *                    QA testing cycles or to match a specific availability date
  */
-public class ProductVersion {
-
-    /**
-     * The owner, manufacturer, or licenser of the product
-     */
-    public String productOwner;
-
-    /**
-     * The base name of the product shared across all product variants
-     */
-    public String productBaseName;
-
-    /**
-     * The level or variant of the product, such as Free or Pro
-     */
-    public String productLevel;
-
-    /**
-     * The protection filed for the product, if any exists, such as (TM)
-     */
-    public String protection;
-
-    /**
-     * The major version of the product release, for major upgrades
-     */
-    public int versionMajor;
-
-    /**
-     * The minor version of the product release, for interim updates
-     */
-    public int versionMinor;
-
-    /**
-     * The revision of the product release, usually for emergency bugfixes
-     */
-    public int revision;
-
-    /**
-     * Additional character to distinguish quick updates; usually a letter
-     */
-    public char update;
-
-    /**
-     * The Build ID of the product release, which generally gets bumped for
-     * unreleased builds and nightly interim internal releases. The ID is also
-     * often useful in client/server situations to determine compatibility.
-     */
-    public long buildId;
-
-    /**
-     * The build date of the product release, not enforced to any format, and
-     * generally associated with the time of build vs. the time of release, as
-     * there may be regression testing with no code changes before release.
-     */
-    public String buildDate;
-
-    /**
-     * The release date, in case this needs to be queried separately from the
-     * build date, especially if there is a large gap in time due to testing.
-     * Usually this is the published date and planned with testing in mind.
-     */
-    public String releaseDate;
-
+public record ProductVersion( int copyrightYear,
+                              String copyrightHolder,
+                              String vendorName,
+                              String productBaseName,
+                              String productAbbreviation,
+                              String productVariant,
+                              String protection,
+                              int versionMajor,
+                              int versionMinor,
+                              int revision,
+                              char update,
+                              long buildId,
+                              String buildDate,
+                              String releaseDate ) {
     /**
      * Returns an instance of {@code ProductVersion} minimally specified.
      * <p>
@@ -106,120 +77,177 @@ public class ProductVersion {
      * <p>
      * Rather than provide every possible combination of under-specified
      * constructors, clients should either mimic these default values in the
-     * fully qualified constructor or derive a custom class of their own.
+     * fully qualified constructor or devise a custom builder of their own.
      *
-     * @param pProductBaseName The Product Base Name of the application
-     * @param pVersionMajor    The major version of the product release
-     * @param pVersionMinor    The minor version of the product release
-     * @param pRevision        The revision of the product release
-     * @param pReleaseDate     The published date of the product release
+     * @param pCopyrightYear the most current product year covered by copyright
+     * @param pCopyrightHolder the holder (owner) of the copyright
+     * @param pProductBaseName the base name of the product across all variants
+     * @param pVersionMajor the major version of the product release
+     * @param pVersionMinor the minor version of the product release
+     * @param pRevision the revision of the minor version of the product release
+     * @param pBuildDate build date, not enforced to any specific format
      */
-    public ProductVersion( final String pProductBaseName,
-                           final int pVersionMajor,
-                           final int pVersionMinor,
-                           final int pRevision,
-                           final String pReleaseDate ) {
-        this( "",
+    public ProductVersion(  int pCopyrightYear,
+                            String pCopyrightHolder,
+                            String pProductBaseName,
+                            int pVersionMajor,
+                            int pVersionMinor,
+                            int pRevision,
+                            String pBuildDate ) {
+        this( pCopyrightYear,
+              pCopyrightHolder,
+              "",
               pProductBaseName,
               "",
               "",
-              pVersionMajor,
-              pVersionMinor,
-              pRevision,
-              0L,
               "",
-              pReleaseDate );
-    }
-
-    /**
-     * Returns an instance of {@code ProductVersion} nearly fully specified.
-     *
-     * @param pProductOwner    The optional owner of the associated application
-     * @param pProductBaseName The Product Base Name of the application
-     * @param pProductLevel    The optional Product Level of the application
-     * @param pProtection      The optional protection of the application
-     * @param pVersionMajor    The major version of the product release
-     * @param pVersionMinor    The minor version of the product release
-     * @param pRevision        The revision of the product release
-     * @param pBuildId         The optional Build ID of the baseline for the
-     *                         release
-     * @param pBuildDate       The optional build date of the code for the
-     *                         release
-     * @param pReleaseDate     The published date of the product release
-     */
-    public ProductVersion( final String pProductOwner,
-                           final String pProductBaseName,
-                           final String pProductLevel,
-                           final String pProtection,
-                           final int pVersionMajor,
-                           final int pVersionMinor,
-                           final int pRevision,
-                           final long pBuildId,
-                           final String pBuildDate,
-                           final String pReleaseDate ) {
-        this( pProductOwner,
-              pProductBaseName,
-              pProductLevel,
-              pProtection,
               pVersionMajor,
               pVersionMinor,
               pRevision,
               ' ',
-              pBuildId,
+              0L,
               pBuildDate,
-              pReleaseDate );
+              "" );
     }
 
     /**
-     * Returns an instance of {@code ProductVersion} fully specified.
-     * <p>
-     * This slightly expanded constructor pulls in the new optional field for
-     * distinguishing quick builds and patches for a revision, which usually is
-     * represented by a single lower-case letter from a to z.
+     * Returns the full aggregated parts of the product copyright as a string.
      *
-     * @param pProductOwner    The optional owner of the associated application
-     * @param pProductBaseName The Product Base Name of the application
-     * @param pProductLevel    The optional Product Level of the application
-     * @param pProtection      The optional protection of the application
-     * @param pVersionMajor    The major version of the product release
-     * @param pVersionMinor    The minor version of the product release
-     * @param pRevision        The revision of the product release
-     * @param pUpdate          The update of the revision, usually a letter
-     *                         (a..z)
-     * @param pBuildId         The optional Build ID of the baseline for the
-     *                         release
-     * @param pBuildDate       The optional build date of the code for the
-     *                         release
-     * @param pReleaseDate     The published date of the product release
+     * @return the full aggregated parts of the product copyright as a string
      */
-    public ProductVersion( final String pProductOwner,
-                           final String pProductBaseName,
-                           final String pProductLevel,
-                           final String pProtection,
-                           final int pVersionMajor,
-                           final int pVersionMinor,
-                           final int pRevision,
-                           final char pUpdate,
-                           final long pBuildId,
-                           final String pBuildDate,
-                           final String pReleaseDate ) {
-        productOwner = pProductOwner;
-        productBaseName = pProductBaseName;
-        productLevel = pProductLevel;
-        protection = pProtection;
+    public String getCopyright() {
+        if ( copyrightHolder.trim().isEmpty() ) {
+            return "";
+        }
 
-        versionMajor = pVersionMajor;
-        versionMinor = pVersionMinor;
-        revision = pRevision;
-        update = pUpdate;
-
-        buildId = pBuildId;
-        buildDate = pBuildDate;
-        releaseDate = pReleaseDate;
+        final StringBuilder copyright = new StringBuilder();
+        copyright.append( "Copyright (c)" );
+        copyright.append( " " );
+        copyright.append( copyrightYear );
+        copyright.append( " " );
+        copyright.append( copyrightHolder );
+        return copyright.toString().trim();
     }
 
+    /**
+     * Returns the full aggregated parts of the vendor name, product name,
+     * protection and version as a string.
+     * <p>
+     * If an abbreviated form was provided (sometimes this is an acronym), it is
+     * used in place of the base product name.
+     *
+     * @return the full aggregated parts of the vendor name, product name,
+     * protection and version as a string
+     */
+    public String getFullVendorProductReleaseProtectedName() {
+        final String productReleaseProtectedName
+                = getProductReleaseProtectedName();
+        if ( productReleaseProtectedName.trim().isEmpty() ) {
+            return "";
+        }
+
+        final StringBuilder fullVendorProductReleaseProtectedName
+                = new StringBuilder();
+        if ( !vendorName.trim().isEmpty() ) {
+            fullVendorProductReleaseProtectedName.append( vendorName.trim() );
+            fullVendorProductReleaseProtectedName.append( " " );
+        }
+        fullVendorProductReleaseProtectedName.append(
+                productReleaseProtectedName );
+
+        return fullVendorProductReleaseProtectedName.toString().trim();
+    }
+
+    /**
+     * Returns the full aggregated parts of the product name, protection and
+     * version as a string.
+     * <p>
+     * If an abbreviated form was provided (sometimes this is an acronym), it is
+     * used in place of the base product name.
+     *
+     * @return the full aggregated parts of the product name, protection and
+     * version as a string
+     */
+    public String getProductReleaseProtectedName() {
+        final String productProtectedName = getProductProtectedName();
+        if ( productProtectedName.trim().isEmpty() ) {
+            return "";
+        }
+
+        return productProtectedName + " " + getVersion();
+    }
+
+    /**
+     * Returns the full aggregated parts of the product name and protection as a
+     * string.
+     * <p>
+     * If an abbreviated form was provided (sometimes this is an acronym), it is
+     * used in place of the base product name.
+     *
+     * @return the full aggregated parts of the product name and protection as a
+     * string
+     */
+    public String getProductProtectedName() {
+        final String productName = getProductName();
+        if ( productName.trim().isEmpty() ) {
+            return "";
+        }
+
+        final StringBuilder productProtectedName
+                = new StringBuilder( productName );
+        if ( !protection.trim().isEmpty() ) {
+            productProtectedName.append( " " );
+            productProtectedName.append( protection );
+        }
+
+        return productProtectedName.toString().trim();
+    }
+
+    /**
+     * Returns the full aggregated parts of the product name and version as a
+     * string.
+     * <p>
+     * If an abbreviated form was provided (sometimes this is an acronym), it is
+     * used in place of the base product name.
+     *
+     * @return the full aggregated parts of the product name and version as a
+     * string
+     */
     public String getProductReleaseName() {
-        return getProductName() + " " + getVersionNumber();
+        final String productName = getProductName();
+        if ( productName.trim().isEmpty() ) {
+            return "";
+        }
+
+        return productName + " " + getVersion();
+    }
+
+    /**
+     * Returns the full aggregated parts of the product name as a string.
+     * <p>
+     * If an abbreviated form was provided (sometimes this is an acronym), it is
+     * used in place of the base product name.
+     *
+     * @return the full aggregated parts of the product name as a string
+     */
+    public String getProductName() {
+        if ( productBaseName.trim().isEmpty() ) {
+            return "";
+        }
+
+        final StringBuilder productName = new StringBuilder();
+        if ( productAbbreviation.trim().isEmpty() ) {
+            productName.append( productBaseName );
+        }
+        else {
+            productName.append( productAbbreviation );
+        }
+        if ( !productVariant.trim().isEmpty() ) {
+            productName.append( " " );
+            productName.append( productVariant );
+        }
+
+        return productName.toString().trim();
     }
 
     /**
@@ -227,47 +255,28 @@ public class ProductVersion {
      *
      * @return the full aggregated parts of the product version as a string
      */
-    public String getVersionNumber() {
-        final StringBuilder versionNumber = new StringBuilder();
-        versionNumber.append( versionMajor );
-        versionNumber.append( "." );
-        versionNumber.append( versionMinor );
-        versionNumber.append( "." );
-        versionNumber.append( revision );
+    public String getVersion() {
+        final StringBuilder version = new StringBuilder();
+        version.append( versionMajor );
+        version.append( "." );
+        version.append( versionMinor );
+        version.append( "." );
+        version.append( revision );
         if ( update != ' ' ) {
-            versionNumber.append( update );
+            version.append( update );
         }
-        return versionNumber.toString().trim();
+
+        return version.toString().trim();
     }
 
-    public String getProductName() {
-        String productName = productBaseName;
-        if ( !productLevel.trim().isEmpty() ) {
-            productName += " " + productLevel;
-        }
-        return productName;
-    }
-
-    public String getFullProductReleaseProtectedName() {
-        final String productReleaseProtectedName
-                = getProductReleaseProtectedName();
-        return ( !productOwner.trim().isEmpty() )
-               ? productOwner + " " + productReleaseProtectedName
-               : productReleaseProtectedName;
-    }
-
-    public String getProductReleaseProtectedName() {
-        return getProductProtectedName() + " " + getVersionNumber();
-    }
-
-    public String getProductProtectedName() {
-        String productName = productBaseName;
-        if ( !protection.trim().isEmpty() ) {
-            productName += " " + protection;
-        }
-        if ( !productLevel.trim().isEmpty() ) {
-            productName += " " + productLevel;
-        }
-        return productName;
+    /**
+     * Returns the product date, which is the release date or the build date.
+     * <p>
+     * If the release date was not provided or is blank, return the build date.
+     *
+     * @return the product date, which is the release date or the build date
+     */
+    public String getProductDate() {
+        return releaseDate.trim().isEmpty() ? buildDate : releaseDate;
     }
 }
