@@ -171,9 +171,9 @@ public class ZipUtilities {
         try {
             // Add a header so that WINZIP and other tools can easily identify
             // this as a ZIP file produced from a specific application.
-            ZipUtilities.prepareZipForWrite( zipOutputStream,
-                                             productBranding,
-                                             locale );
+            prepareZipForWrite( zipOutputStream,
+                                productBranding,
+                                locale );
 
             // Chain a ZipInputStream to a ByteArrayInputStream to the byte
             // array, to inflate the ZIP entries.
