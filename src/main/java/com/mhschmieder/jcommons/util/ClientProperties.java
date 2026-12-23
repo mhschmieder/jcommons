@@ -33,7 +33,6 @@ package com.mhschmieder.jcommons.util;
 import java.io.File;
 import java.util.Locale;
 
-// TODO: Convert this to a record?
 public class ClientProperties {
 
     // Cache the verbose OS Name compounded from system toolkit queries.
