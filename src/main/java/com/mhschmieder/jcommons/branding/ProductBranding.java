@@ -40,18 +40,31 @@ package com.mhschmieder.jcommons.branding;
  * Although this record provides nothing additional to {@link ProductVersion}
  * functionality-wise, it is helpful to cache logically collated strings that
  * will always be the same each time their builders are called anyway.
+ * <p>
+ * Additionally, this record allows for different terminology in outward
+ * branding than what is used for internal tracking and maintenance.
  *
- * @param productName the basic product name (possibly abbreviated) and variant
- * @param productReleaseName the released name of the product, including version
+ * @param copyright the full copyright string: copyright, year, copyright holder
  * @param fullVendorProductReleaseProtectedName the full release name of the
  *                                              product, headed by the vendor
  *                                              name and followed by protection
  *                                              clauses such as "(TM)"
+ * @param productReleaseProtectedName the released name of the product,
+ *                                    including version and optional protection
+ * @param productProtectedName the basic product name (possibly abbreviated),
+ *                             including optional protection
+ * @param productReleaseName the released name of the product, including version
+ * @param productName the basic product name (possibly abbreviated) and variant
+ * @param version the full versioning string (major.minor.revision+update)
  * @param productDate product date; either the release date or the build date
  */
-public record ProductBranding( String productName,
-                               String productReleaseName,
+public record ProductBranding( String copyright,
                                String fullVendorProductReleaseProtectedName,
+                               String productReleaseProtectedName,
+                               String productProtectedName,
+                               String productReleaseName,
+                               String productName,
+                               String version,
                                String productDate ) {
 
     /**
@@ -59,6 +72,10 @@ public record ProductBranding( String productName,
      */
     public ProductBranding() {
         this( "",
+              "",
+              "",
+              "",
+              "",
               "",
               "",
               "" );
@@ -71,9 +88,13 @@ public record ProductBranding( String productName,
      *                        values into the forms cached in this record
      */
     public ProductBranding( final ProductVersion pProductVersion ) {
-        this( pProductVersion.getProductName(),
-              pProductVersion.getProductReleaseName(),
+        this( pProductVersion.getCopyright(),
               pProductVersion.getFullVendorProductReleaseProtectedName(),
+              pProductVersion.getProductReleaseProtectedName(),
+              pProductVersion.getProductProtectedName(),
+              pProductVersion.getProductReleaseName(),
+              pProductVersion.getProductName(),
+              pProductVersion.getVersion(),
               pProductVersion.getProductDate() );
     }
 }
